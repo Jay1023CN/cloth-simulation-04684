@@ -1,0 +1,6 @@
+Blender 5.2.2 LTS | vertices 9801 triangles 19200
+Poses 3183 | {'single': 1261, 'two': 961, 'opposed': 961}
+Nonadjacent triangle hits 0 | unresolved jaw or liner hits 0
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)
+
+Blender quit

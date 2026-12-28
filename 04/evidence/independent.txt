@@ -1,0 +1,4 @@
+1205 rows matched in 5 trials, 3510 node positions, max rounded-field residual 0.00000050
+Rejected shifted release, frozen center and incorrect edge ID.
+482 browser CSV rows matched the independent replay.
+PASS | independent SI replay from nodes, pins, links and events

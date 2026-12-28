@@ -1,0 +1,23 @@
+Blender 5.2.2 LTS | vertices 1617 triangles 3072
+still 0 held through 240
+front 4 held through 240
+reverse -4 held through 240
+open 4 release through 240
+mirror -4 release through 240
+extra_-6 -6 release through 240
+extra_-5 -5 release through 240
+extra_-3 -3 release through 240
+extra_-2 -2 release through 240
+extra_-1 -1 release through 240
+extra_0 0 release through 240
+extra_1 1 release through 240
+extra_2 2 release through 240
+extra_3 3 release through 240
+extra_5 5 release through 240
+extra_6 6 release through 240
+Samples 4051 | integer steps 3856 | additional jaw opening substeps 195
+Nonadjacent triangle hits 0 | unresolved jaw hits 0
+All 117 control points coincide with display nodes at every sampled step.
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:49:19)
+
+Blender quit

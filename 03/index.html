@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>布料模拟实验 · 风载与三点夹持</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="simulation-input.js" defer></script>
+  <script src="cloth-solver.js" defer></script>
+  <script src="cloth-surface.js" defer></script>
+  <script src="drape-dynamics.js" defer></script>
+  <script src="clip-mesh.js" defer></script>
+  <script src="materials.js" defer></script>
+  <script src="webgl-renderer.js" defer></script>
+  <script src="measurements.js" defer></script>
+  <script src="handling.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="handling">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9 12V5a1.6 1.6 0 0 1 3.2 0v6-2a1.6 1.6 0 0 1 3.2 0v3-1a1.55 1.55 0 0 1 3.1 0v2a1.5 1.5 0 0 1 3 0v2c0 5-3 7-7.5 7-3 0-5-1.1-6.5-3.2L3 13.2c-1.4-1.9.75-3.6 2.5-2.1L9 14Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.8 2.4c-1.4 1-1.8 1.1-1.8 2.6m0 3v.15"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 20.5v-16A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5v16l-6-4.1z"/></symbol>
+    <symbol id="i-done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-rewind" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .7 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 4.5v15L19 12Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><path d="M5 5v14l10-7Z" fill="currentColor"/><path stroke-width="2.6" d="M19 5v14"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path d="M3 12h4c6 0 4-6 10-6h4m-3-3 3 3-3 3m-9 3c4 1 2 6 8 6h4m-3-3 3 3-3 3"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M2 8h9a3 3 0 1 0-3-3m-5 7h15a3 3 0 1 0-3-3M5 16h8a2.6 2.6 0 1 1-2.6 2.6"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M7 8c-3 .8-5 2.4-5 4.2C2 15 6.5 17 12 17s10-2 10-4.8c0-2.2-2.8-4.1-7-4.6m2-3.1-3.5 3 3 3.5"/></symbol>
+    <symbol id="i-detail" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.9"/><path d="m16 16 5 5m-14-10.5h7M10.5 7v7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-clamp" viewBox="0 0 24 24"><path d="M4 4h16M12 4v5M7 18l3-9h4l3 9M5 19h4m6 0h4"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-probe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3m14 0h3"/></symbol>
+  </svg>
+  <header class="mast">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <path fill="#1143c6" d="M3 8 14 3v30L3 38Z"/><path fill="#426ced" d="m14 3 11 5v30l-11-5Z"/>
+      <path fill="#082775" d="m25 8 11-5v24l-11 11Z"/><path d="m3 29 11-5 11 5 11-9" fill="none" stroke="white" stroke-width="2.4"/>
+      <path d="m25 29 11-9v5l-11 9Z" fill="#f4552b"/>
+    </svg>
+    <h1 data-t="title">布料模拟实验</h1>
+    <span class="subhead" data-t="tagline">风载与三点夹持</span>
+    <div id="experiments" class="segmented" role="group" aria-label="实验模式 / Experiment">
+      <button id="handsOn" data-t="hands" aria-pressed="true">自由抓布</button>
+      <button id="calibrated" data-t="trials" aria-pressed="false">定量对照</button>
+    </div>
+    <nav>
+      <button id="help" aria-controls="instructions" aria-expanded="false"><svg><use href="#i-help"/></svg><span data-t="how">操作说明</span></button>
+      <button id="language"><svg><use href="#i-globe"/></svg><span>EN</span></button>
+      <button id="export"><svg><use href="#i-export"/></svg><span data-t="export">导出 CSV</span></button>
+    </nav>
+  </header>
+  <section id="instructions" hidden>
+    <div><b data-t="guide1">对照同一阵风</b><p data-t="text1"></p></div>
+    <div><b data-t="guide2">读懂格纹</b><p data-t="text2"></p></div>
+    <div><b data-t="guide3">看另一面</b><p data-t="text3"></p></div>
+  </section>
+  <main>
+    <section class="stage">
+      <div class="tools">
+        <div class="segmented" id="camera" role="group">
+          <button data-pose="oblique"><svg><use href="#i-rotate"/></svg><span data-t="oblique">斜视</span></button>
+          <button data-pose="front" data-t="front">正视</button>
+          <button data-pose="side" data-t="side">侧视</button>
+          <button data-pose="rear" data-t="rear">背面</button>
+        </div>
+        <div class="segmented" id="surface" role="group">
+          <button data-mode="weave"><i class="check" aria-hidden="true"></i><span data-t="cloth">织纹</span></button>
+          <button data-mode="strain"><i class="heat" aria-hidden="true"></i><span id="fieldName" data-t="strain">应变</span></button>
+        </div>
+      </div>
+      <div id="viewport">
+        <canvas id="shadow" aria-hidden="true"></canvas>
+        <canvas id="cloth" tabindex="0" aria-describedby="gesture"></canvas>
+        <svg id="marks" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="detail" aria-hidden="true" hidden><canvas id="detailCanvas"></canvas><b>4×</b></div>
+        <div id="unavailable" hidden></div>
+      </div>
+      <div class="stage-foot">
+        <div id="key"></div>
+        <div class="hands-only" id="touchHint"><svg><use href="#i-touch"/></svg><span data-t="pullHint"></span></div>
+        <svg id="axes" aria-hidden="true" viewBox="0 0 76 52"></svg>
+        <div id="edgeInfo" hidden>
+          <strong id="edgeRead"></strong>
+          <button id="follow" data-t="follow">跟随峰值</button>
+          <button id="peakJump" data-t="peakJump">全程峰值</button>
+        </div>
+        <div class="view-hints"><span id="gesture" data-t="gesture">拖动旋转</span><button id="magnify" aria-pressed="false"><svg><use href="#i-detail"/></svg><span>近看</span></button></div>
+      </div>
+      <div class="transport">
+        <button id="play" class="circle"><svg><use href="#i-play"/></svg></button>
+        <button id="step"><svg><use href="#i-step"/></svg><span data-t="step">单步</span></button>
+        <button id="reset"><svg><use href="#i-rewind"/></svg><span data-t="reset">重置</span></button>
+        <div id="realScale" class="hands-only"><b>9,801</b> <span data-t="particles"></span> <span>121 × 81</span></div>
+        <div class="seek">
+          <div class="read-time"><strong id="clock"></strong><span id="tick"></span></div>
+          <input type="range" id="cursor" min="0" max="240" value="240">
+          <button id="atRelease"></button>
+        </div>
+        <button id="speed">1×</button>
+      </div>
+    </section>
+    <aside>
+      <section class="hands-only measure" id="liveMeter">
+        <div class="row"><h2 data-t="vertical"></h2><span class="probe"><svg><use href="#i-probe"/></svg><span id="livePoint"></span></span></div>
+        <div class="reading"><strong id="rise">0.0</strong><span>mm</span></div>
+        <canvas id="trace" role="img"></canvas>
+        <p id="contactState"></p>
+        <div class="twins">
+          <div><span data-t="furthest"></span><div><strong id="liftPeak">0.0</strong> mm</div></div>
+          <div><span data-t="movement"></span><div><strong id="motion">0.00</strong> m/s</div></div>
+        </div>
+      </section>
+      <section class="measure trial-only">
+        <div class="row"><h2 data-t="offset">布心偏移</h2><span class="probe"><svg><use href="#i-probe"/></svg><span data-t="node">节点 58 · Z 轴</span></span></div>
+        <div class="reading"><strong id="readZ"></strong><span>mm</span></div>
+        <div class="legend"><span id="current" class="legend-now"></span><span id="held" class="legend-held"></span></div>
+        <svg id="chart" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="compare" id="compare"></div>
+        <div class="twins">
+          <div><span data-t="fall">右角下落</span><div><strong id="drop"></strong> mm</div></div>
+          <div><span data-t="peak">经纬峰值应变</span><div><strong id="peak"></strong> %</div></div>
+        </div>
+      </section>
+      <section class="settings">
+        <div class="hands-only">
+          <div class="row"><h2 data-t="feel"></h2><span class="probe">1.20 × 0.80 m</span></div>
+          <div id="fabrics" class="segmented" role="group" aria-label="布料 / Fabric">
+            <button data-fabric="lawn" data-t="lawn"></button>
+            <button data-fabric="cotton" data-t="cotton"></button>
+            <button data-fabric="canvas" data-t="canvas"></button>
+          </div>
+          <div class="row"><h2><svg><use href="#i-clamp"/></svg><label for="span" data-t="distance"></label></h2><div class="wind-value"><strong id="spanValue"></strong> cm</div></div>
+          <input type="range" id="span" min="78" max="116" value="101" step="1">
+        </div>
+        <div class="row">
+          <h2><svg><use href="#i-wind"/></svg><label for="wind" data-t="wind">风加速度</label></h2>
+          <div class="wind-value"><strong id="windValue"></strong> m/s²</div>
+        </div>
+        <input type="range" id="wind" min="-6" max="6" step="1" value="4">
+        <div id="presets">
+          <button data-wind="-4"></button><button data-wind="0"></button><button data-wind="4"></button>
+        </div>
+        <button class="hands-only" id="letGo"><svg><use href="#i-clamp"/></svg><span></span></button>
+        <p class="hands-only" id="handNote" data-t="freeNote"></p>
+        <h2 class="trial-only"><svg><use href="#i-clamp"/></svg><span data-t="grip">夹持方式</span></h2>
+        <div class="segmented" id="grip" role="group">
+          <button data-release="0" data-t="fixed">三夹固定</button>
+          <button data-release="1" data-t="release">120 步后松右夹</button>
+        </div>
+        <div class="actions">
+          <button id="save"><svg><use href="#i-save"/></svg><span data-t="pin">保存三夹组</span></button>
+          <button id="replay"><svg><use href="#i-fork"/></svg><span data-t="replay">按对照松夹重演</span></button>
+        </div>
+        <p id="note" role="status"></p>
+      </section>
+    </aside>
+  </main>
+  <noscript>请启用 JavaScript 和 WebGL2。 Please enable JavaScript and WebGL2.</noscript>
+</body>
+</html>

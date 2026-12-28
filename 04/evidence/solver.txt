@@ -1,0 +1,8 @@
+Node v20.20.2 | 117 points, 212+192+190=594 constraints | 120 Hz x 2 s
+still z58=0.000000 mm y12=0.000000 mm drift=0.000 mm peak=0.470781% @3 edge=6-19
+front z58=166.961846 mm y12=0.000000 mm drift=0.000 mm peak=0.729217% @14 edge=0-1
+reverse z58=-166.961846 mm y12=0.000000 mm drift=0.000 mm peak=0.729217% @14 edge=0-1
+open z58=242.404510 mm y12=-340.885919 mm drift=0.000 mm peak=2.293315% @229 edge=19-20
+mirror z58=-242.404510 mm y12=-340.885919 mm drift=0.000 mm peak=2.293315% @229 edge=19-20
+Equal through 120. Step 121 drop=1.011787 mm. Step 240 travel=428.349039 mm; delta z58=75.442664 mm.
+PASS | still plane, signed mirrors, held pins, release timing, travel, independent resets, interpolated copy

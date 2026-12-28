@@ -1,0 +1,8 @@
+Edge 159.0.4402.72 | Playwright 1.62.1 | Node v20.20.2
+desktop | 9801 nodes, 19200 triangles, 1 grab(s), lift and fall, pin count 15/10/15, 9801 export rows checked
+desktop 1280x800, pointer DPR 1 | 1989 vertex comparisons | max GPU error 0.000040 mm | max projection/scale error 0.292 CSS px
+touch | 9801 nodes, 19200 triangles, 2 grab(s), lift and fall, pin count 15/10/15, 9801 export rows checked
+touch 390x844, touch emulation DPR 2 | 1989 vertex comparisons | max GPU error 0.000040 mm | max projection/scale error 0.251 CSS px
+PASS | orbit, pause, step, mirror, saved replay, release, edge length, drop, delta, zoom, EN/ZH, reset
+PASS | +2 wind, playback rates, chart to timeline, keyboard orbit
+Matched two actual CSV downloads. No external requests, HTTP or console errors.
